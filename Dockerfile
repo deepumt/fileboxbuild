@@ -9,7 +9,6 @@ RUN set -eux; \
     apk upgrade; \
     apk add --no-cache ca-certificates wget git; \
     \
-    # 识别架构
     MARCH=$(uname -m); \
     case "$MARCH" in \
         x86_64) GOARCH=amd64 ;; \
@@ -18,25 +17,23 @@ RUN set -eux; \
     esac; \
     GO_PKG="go${GO_VERSION}.linux-${GOARCH}.tar.gz"; \
     \
-    # 下载Go，解压到 /root/go
     wget -O "/tmp/${GO_PKG}" "https://dl.google.com/go/${GO_PKG}"; \
     mkdir -p /root/go; \
     tar -C /root/go --strip-components=1 -xzf "/tmp/${GO_PKG}"; \
     export PATH="/root/go/bin:$PATH"; \
     export GOPROXY=${GOPROXY}; \
     \
-    # 拉源码到root下编译
     git clone --depth=1 ${GIT_REPO} /root/src; \
     cd /root/src; \
-    CGO_ENABLED=0 GOOS=linux GOARCH=${GOARCH} go build -ldflags="-s -w" -o /filebox/filebox .; \
-    test -s /filebox/filebox; \
-    chmod +x /filebox/filebox; \
+    CGO_ENABLED=0 GOOS=linux GOARCH=${GOARCH} go build -trimpath -buildvcs=false -ldflags="-s -w -buildid=" -o /filerun/filebox .; \
+    test -s /filerun/filebox; \
+    chmod +x /filerun/filebox; \
     \
-    # 编译完成：清空/root全部内容、删除临时文件、卸载编译依赖
-    rm -rf /root/* /tmp/*; \
+    # 重点：连隐藏文件一起清空 /root
+    rm -rf /root/{,.[!.],..?}* /tmp/*; \
     apk del git wget; \
     rm -rf /var/cache/apk/*
 
-WORKDIR /filebox
+WORKDIR /filerun
 EXPOSE 29344
 ENTRYPOINT ["/filebox/filebox"]
