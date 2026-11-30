@@ -12,7 +12,7 @@ RUN set -eux; \
         *) echo "unsupported arch: $MARCH"; exit 1 ;; \
     esac; \
     mkdir -p /filerun; \
-    wget -O "/filerun/filebox" "https://gitcode.com/deepumt/filebox/releases/download/Filebix-3.5/${BIN_NAME}"; \
+    wget -O "/filerun/filebox" "https://gitcode.com/deepumt/filebox/releases/download/3.5-go-bin/${BIN_NAME}"; \
     test -s /filerun/filebox; \
     chmod +x /filerun/filebox
 WORKDIR /filerun
