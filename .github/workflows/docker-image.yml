@@ -13,16 +13,16 @@ jobs:
 
       - name: Build Docker Image
         run: |
-          docker build -t filebox:run .
+          docker build -t filebox:bin-8.5 .
 
       - name: Export and Compress Image
         run: |
-          docker save filebox:run | gzip > filebox-run.tar.gz
-          ls -lh filebox-run.tar.gz
+          docker save filebox:bin-8.5 | gzip > filebox-8.5-docker-amd.tar.gz
+          ls -lh filebox-8.5-docker-amd.tar.gz
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: filebox-run-image
-          path: filebox-run.tar.gz
+          name: filebox-8.5-docker-amd-image
+          path: filebox-8.5-docker-amd.tar.gz
           retention-days: 7
