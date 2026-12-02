@@ -2,7 +2,7 @@ FROM alpine:latest
 RUN set -eux; \
     apk update; \
     apk upgrade; \
-    apk add --no-cache ca-certificates wget; \
+    apk add --no-cache ca-certificates wget tzdata; \
     rm -rf /var/cache/apk/*
 RUN set -eux; \
     MARCH=$(uname -m); \
@@ -12,9 +12,9 @@ RUN set -eux; \
         *) echo "unsupported arch: $MARCH"; exit 1 ;; \
     esac; \
     mkdir -p /filerun; \
-    wget -O "/filerun/filebox" "https://gitcode.com/deepumt/filebox/releases/download/3.5-go-bin/${BIN_NAME}"; \
+    wget -O "/filerun/filebox" "https://gitcode.com/deepumt/filebox/releases/download/v20251130-queue-limited/${BIN_NAME}"; \
     test -s /filerun/filebox; \
     chmod +x /filerun/filebox
 WORKDIR /filerun
-EXPOSE 29344
-ENTRYPOINT ["/filerun/filebox"]
+EXPOSE 8080
+ENTRYPOINT ["/filerun/filebox", "-port", "8080"]
